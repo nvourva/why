@@ -56,6 +56,7 @@ import cz.kutner.why.R
 import cz.kutner.why.container
 import cz.kutner.why.data.settings.AppSettings
 import cz.kutner.why.data.settings.ThemeMode
+import cz.kutner.why.domain.readHistoryCsv
 import cz.kutner.why.ui.components.BackgroundHelp
 import cz.kutner.why.ui.components.Icons
 import cz.kutner.why.ui.components.LineIcon
@@ -141,6 +142,28 @@ fun SettingsScreen(onBack: () -> Unit, onAnnoy: () -> Unit) {
             }
             ChoiceChips(listOf(0, 3, 10, 30), selected = settings.resumeSeconds, onSelect = { scope.launch { repo.setResumeSeconds(it) } }) {
                 if (it == 0) stringResource(R.string.settings_off) else stringResource(R.string.duration_seconds, it)
+            }
+            Column {
+                Text(stringResource(R.string.settings_pause_duration), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.settings_pause_duration_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+            ChoiceChips(listOf(30, 60, 120, 240), selected = settings.pauseMinutes, onSelect = { scope.launch { repo.setPauseMinutes(it) } }) {
+                if (it < 60) stringResource(R.string.duration_minutes, it.toLong()) else stringResource(R.string.duration_hours, it / 60)
+            }
+            if (settings.pausedUntil > context.container.clock.millis()) {
+                val locale = LocalLocale.current.platformLocale
+                val timeFormat = remember(locale) { timeFormatter(context, locale) }
+                Text(
+                    stringResource(
+                        R.string.settings_paused_until,
+                        Instant.ofEpochMilli(settings.pausedUntil).atZone(context.container.clock.zone).format(timeFormat),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                FilledTonalButton(onClick = { scope.launch { repo.setPausedUntil(0) } }) {
+                    Text(stringResource(R.string.settings_resume_now))
+                }
             }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onAnnoy).padding(vertical = 4.dp),
@@ -268,6 +291,42 @@ private fun ExportSection() {
             )
         }
         result?.let { Text(stringResource(it), style = MaterialTheme.typography.labelLarge) }
+
+        var imported by remember { mutableStateOf<Int?>(null) }
+        var importFailed by remember { mutableStateOf(false) }
+        val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val outcome = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val text = checkNotNull(context.contentResolver.openInputStream(uri)).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        app.unlocks.importHistory(readHistoryCsv(text))
+                    }
+                }
+                outcome.fold(
+                    onSuccess = { count -> imported = count; importFailed = false },
+                    onFailure = { imported = null; importFailed = true },
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_import), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.settings_import_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+            Button(onClick = { importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain")) }, enabled = total == 0) {
+                Text(stringResource(R.string.settings_import_button))
+            }
+        }
+        imported?.let { count ->
+            Text(
+                LocalResources.current.getQuantityString(R.plurals.settings_import_count, count, count),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        if (importFailed) {
+            Text(stringResource(R.string.settings_import_failed), style = MaterialTheme.typography.labelLarge, color = colors.error)
+        }
     }
 }
 
