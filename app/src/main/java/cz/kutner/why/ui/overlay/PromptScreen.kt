@@ -153,6 +153,10 @@ fun PromptScreen(
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                     Spacer(Modifier.weight(1f))
+                    val pauseLabel = stringResource(R.string.prompt_pause)
+                    FilledTonalIconButton(onClick = onPause, modifier = Modifier.semantics { contentDescription = pauseLabel }) {
+                        LineIcon(Icons.Pause, colors.onSecondaryContainer)
+                    }
                     val openLabel = stringResource(R.string.prompt_open_app)
                     FilledTonalIconButton(onClick = onOpenApp, modifier = Modifier.semantics { contentDescription = openLabel }) {
                         LineIcon(Icons.Jar, colors.onSecondaryContainer)
@@ -182,9 +186,6 @@ fun PromptScreen(
                 filter = trick == Trick.TypeIt,
                 onSubmit = submitText,
             )
-            TextButton(onClick = onPause, modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp)) {
-                Text(stringResource(R.string.prompt_pause), color = colors.onSurfaceVariant)
-            }
         }
         state.pending?.let { pending ->
             ConfirmSheet(

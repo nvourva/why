@@ -22,6 +22,8 @@ data class AppSettings(
     val nudgeMinutes: Int = 10,
     /** An unlock this soon after screen off continues the answered session; 0 always asks. */
     val resumeSeconds: Int = 3,
+    /** How long the pause link at the question keeps check-ins off. */
+    val pauseMinutes: Int = 60,
     val pausedUntil: Long = 0,
     val onboardingDone: Boolean = false,
     val reflectionEnabled: Boolean = true,
@@ -47,6 +49,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             dynamicColor = p[DYNAMIC_COLOR] ?: d.dynamicColor,
             nudgeMinutes = p[NUDGE_MINUTES] ?: d.nudgeMinutes,
             resumeSeconds = p[RESUME_SECONDS] ?: d.resumeSeconds,
+            pauseMinutes = p[PAUSE_MINUTES] ?: d.pauseMinutes,
             pausedUntil = p[PAUSED_UNTIL] ?: d.pausedUntil,
             onboardingDone = p[ONBOARDING_DONE] ?: d.onboardingDone,
             reflectionEnabled = p[REFLECTION_ENABLED] ?: d.reflectionEnabled,
@@ -64,6 +67,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setDynamicColor(enabled: Boolean) = store.edit { it[DYNAMIC_COLOR] = enabled }
     suspend fun setNudgeMinutes(minutes: Int) = store.edit { it[NUDGE_MINUTES] = minutes }
     suspend fun setResumeSeconds(seconds: Int) = store.edit { it[RESUME_SECONDS] = seconds }
+    suspend fun setPauseMinutes(minutes: Int) = store.edit { it[PAUSE_MINUTES] = minutes }
     suspend fun setPausedUntil(epochMillis: Long) = store.edit { it[PAUSED_UNTIL] = epochMillis }
     suspend fun setOnboardingDone() = store.edit { it[ONBOARDING_DONE] = true }
     suspend fun setReflectionEnabled(enabled: Boolean) = store.edit { it[REFLECTION_ENABLED] = enabled }
@@ -95,6 +99,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val NUDGE_MINUTES = intPreferencesKey("nudge_minutes")
         val RESUME_SECONDS = intPreferencesKey("resume_seconds")
+        val PAUSE_MINUTES = intPreferencesKey("pause_minutes")
         val PAUSED_UNTIL = longPreferencesKey("paused_until")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val REFLECTION_ENABLED = booleanPreferencesKey("reflection_enabled")

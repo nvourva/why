@@ -218,7 +218,7 @@ class UnlockService : LifecycleService() {
                 onOpenApp = { openApp(id) },
                 onPause = {
                     lifecycleScope.launch {
-                        app.settings.setPausedUntil(app.clock.millis() + 1.hours.inWholeMilliseconds)
+                        app.settings.setPausedUntil(app.clock.millis() + settings.pauseMinutes.minutes.inWholeMilliseconds)
                         overlays.dismiss()
                     }
                 },
