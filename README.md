@@ -53,6 +53,15 @@ Corrections from native speakers are welcome: the texts live in `app/src/main/re
 
 The app is free. If it helps you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/tukak).
 
+## This fork
+
+A personal fork of [tukak/why](https://github.com/tukak/why) with two additions:
+
+- **CSV history import** — restore a previously exported CSV (Settings → Your data → Import history). Only possible while the history is still empty, so it doubles as the migration path from the upstream app: export there, reinstall here, import.
+- **Configurable pause** — the pause action is now a small icon button at the top of the question instead of a link at the bottom, its duration is a setting, and an active pause can be ended from Settings ("Resume now").
+
+Releases carry a signed APK under [Releases](../../releases). English strings only; other locales fall back. Everything else is upstream — see below.
+
 ## License
 
 [GPL-3.0](LICENSE). Fonts: Bricolage Grotesque and Figtree, under the SIL Open Font License (`app/src/main/assets/licenses/`).

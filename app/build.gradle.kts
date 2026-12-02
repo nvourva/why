@@ -18,8 +18,8 @@ android {
         applicationId = "cz.kutner.why"
         minSdk = 31
         targetSdk = 37
-        versionCode = 10200
-        versionName = "1.2.0"
+        versionCode = 10300
+        versionName = "1.2.0-f1"
     }
 
     // Kept outside the repository, in ~/.gradle/gradle.properties; without it the release build stays unsigned.
