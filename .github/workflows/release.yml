@@ -19,8 +19,6 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Restore the signing key
         env:
           WHY_KEYSTORE_BASE64: ${{ secrets.WHY_KEYSTORE_BASE64 }}
