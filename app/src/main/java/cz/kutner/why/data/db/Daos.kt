@@ -16,6 +16,9 @@ interface ReasonDao {
     @Query("SELECT * FROM reason WHERE archived = 0 ORDER BY id")
     suspend fun active(): List<Reason>
 
+    @Query("SELECT * FROM reason WHERE label = :label LIMIT 1")
+    suspend fun byLabel(label: String): Reason?
+
     @Query("SELECT COUNT(*) FROM reason")
     suspend fun count(): Int
 
@@ -36,6 +39,9 @@ interface ReasonDao {
 interface UnlockDao {
     @Insert
     suspend fun insert(event: UnlockEvent): Long
+
+    @Insert
+    suspend fun insertAll(events: List<UnlockEvent>)
 
     @Query("SELECT * FROM unlock_event WHERE id = :id")
     suspend fun get(id: Long): UnlockEvent?

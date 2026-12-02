@@ -1,11 +1,14 @@
 package cz.kutner.why.data
 
+import androidx.room3.withWriteTransaction
 import cz.kutner.why.data.db.OfferDao
 import cz.kutner.why.data.db.Reason
 import cz.kutner.why.data.db.ReasonDao
 import cz.kutner.why.data.db.TypedOffer
 import cz.kutner.why.data.db.UnlockDao
 import cz.kutner.why.data.db.UnlockEvent
+import cz.kutner.why.data.db.WhyDatabase
+import cz.kutner.why.domain.ImportedRow
 import cz.kutner.why.domain.TimeOfDayOrder
 import cz.kutner.why.domain.TypedReasons
 import cz.kutner.why.domain.writeHistoryCsv
@@ -23,6 +26,7 @@ enum class OfferDecision { Add, NotNow, Never }
 data class PromptChoices(val reasons: List<Reason>, val typed: List<String>)
 
 class UnlockRepository(
+    private val db: WhyDatabase,
     private val reasonDao: ReasonDao,
     private val unlockDao: UnlockDao,
     private val offerDao: OfferDao,
@@ -125,6 +129,23 @@ class UnlockRepository(
     val firstUnlock: Flow<Long?> = unlockDao.observeFirstUnlock()
 
     val unlockTotal: Flow<Int> = unlockDao.observeCount()
+
+    /** Restores a previously exported history into an empty database; throws if any unlock exists. */
+    suspend fun importHistory(rows: List<ImportedRow>): Int = db.withWriteTransaction {
+        check(unlockDao.observeCount().first() == 0) { "History is not empty" }
+        val reasonIds = HashMap<String, Long>()
+        val events = rows.map { row ->
+            val reasonId = row.reasonLabel?.trim()?.let { label ->
+                reasonIds.getOrPut(label) { reasonDao.byLabel(label)?.id ?: addReason(label) }
+            }
+            row.event.copy(
+                reasonId = reasonId,
+                customKey = row.event.customText?.let(TypedReasons::normalize)?.takeIf { it.isNotEmpty() },
+            )
+        }
+        unlockDao.insertAll(events)
+        events.size
+    }
 
     suspend fun exportCsv(out: Appendable, zone: ZoneId) {
         writeHistoryCsv(out, unlockDao.all(), reasonDao.observeAll().first().associateBy { it.id }, zone)
